@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { collection, query, where, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from "firebase/firestore";
@@ -26,7 +26,7 @@ function Entry({ e, owner }) {
       {e.questionAsked && <p className="q"><b>Question I asked AI</b> ({e.questionType || "Exploration"}): {e.questionAsked}</p>}
       {e.howSolved && <p><b>How I reasoned:</b> {e.howSolved}</p>}
       <p className="muted">{mins(s.activeSeconds)} · {s.clicks ?? "–"} clicks · {s.codeEdits ?? "–"} code edits
-{e.evidenceUrl && <> · <a href={e.evidenceUrl}>evidence</a></>}</p>
+{e.evidenceUrl && <> · <a href={e.evidenceUrl} target="_blank" rel="noreferrer">Verify evidence ↗</a></>}{e.codeUrl && <> · <a href={e.codeUrl} target="_blank" rel="noreferrer">Code ↗</a></>}</p>
       {e.practiceQuestion && <p className="q"><b>Test your understanding:</b> {e.practiceQuestion}</p>}
       {owner && e.status !== "approved" && (
         <div className="row">
@@ -65,6 +65,7 @@ function ImportBox({user}){
   const[url,setUrl]=useState("");const[title,setTitle]=useState("");const[own,setOwn]=useState("");
   const[chat,setChat]=useState("");const[msg,setMsg]=useState("");const[meta,setMeta]=useState(null);
   const source=detectSource(url);
+  useEffect(()=>{const q=new URLSearchParams(location.search);if(q.get("capture")){setUrl(q.get("capture"));setTitle(q.get("title")||"");setOwn(q.get("own")||"");setMsg("Extension se capture aaya — Fetch data dabao, phir Save.");}},[]);
   async function doFetch(){setMsg("Fetching...");const m=await fetchMeta(url,source);setMeta(m);if(m.title)setTitle(m.title);setMsg(m.title?"Fetched: "+m.title:"Fetch nahi hua — title khud likho, link evidence rahega.");}
   async function save(){
     const qs=parseChat(chat);
@@ -84,12 +85,41 @@ function ImportBox({user}){
     <input placeholder="Link paste karo (ChatGPT share, Claude share, GitHub, YouTube, book...)" value={url} onChange={e=>setUrl(e.target.value)} style={{width:"100%"}}/>
     {url&&<p className="muted">Source detected: <b>{source}</b></p>}
     <div className="row"><button onClick={doFetch} disabled={!url}>Fetch data</button></div>
+    {meta && <div className="q"><b>Fetched preview</b><br/>Title: {meta.title||"—"}<br/>{meta.desc&&<>Description: {meta.desc.slice(0,300)}<br/></>}{meta.extra&&<>Extra: {meta.extra}</>}</div>}
     <input placeholder="Title (fetch se aayega ya khud likho)" value={title} onChange={e=>setTitle(e.target.value)} style={{width:"100%"}}/>
     <textarea placeholder="Apne words mein: kya seekha / kya banaya?" value={own} onChange={e=>setOwn(e.target.value)} style={{width:"100%"}} rows={3}/>
     <textarea placeholder="AI chat hai to conversation text yahan paste karo — tumhare questions auto nikalenge (private chat link se fetch nahi hoti)" value={chat} onChange={e=>setChat(e.target.value)} style={{width:"100%"}} rows={4}/>
     <div className="row"><button onClick={save} disabled={!url||!title}>Save to inbox</button><span className="muted">{msg}</span></div>
   </section>);
 }
+
+const PROJECTS=[
+ {name:"Credon AI",url:"https://credonai.web.app/",desc:"Research / exam-prep / document / agent workspace. AI wrote most code; Vishesh directed, tested, decided.",versions:["Live site","Answer Refinery","DeepSeek/Groq/Gemini fallbacks"]},
+ {name:"Cluster",url:"https://cluster-app-3bf7e.firebaseapp.com/",desc:"Group house-ledger: treasurer star, opening balances, receiver-confirmed UPI settlement, exit/deposit register.",versions:["vNext live","Treasurer ledger","Monthly statement + closeout"]},
+ {name:"VISHESH.DEV",url:"https://vishesh-dev-a50ac.web.app/",desc:"This site. Personal Learning OS: capture, proof, reasoning trail, evidence badges. Resume nahi, proof.",versions:["v1 portfolio space","Extension v0.1–v0.5","Firebase site + capture inbox","3D concept universe"]},
+];
+function Projects(){return(<section><h2>Projects I built ({PROJECTS.length})</h2>
+ {PROJECTS.map(pr=>(<article className="card" key={pr.name}><h3>{pr.name}</h3><p>{pr.desc}</p>
+ <p className="muted">Versions: {pr.versions.join(" → ")}</p>
+ <p><a href={pr.url} target="_blank" rel="noreferrer">Open live site ↗</a></p></article>))}</section>);}
+function Universe({entries}){
+ const ref=useRef(null);const[sel,setSel]=useState(null);
+ useEffect(()=>{const cv=ref.current;if(!cv)return;const ctx=cv.getContext("2d");let t=0,raf;
+  const nodes=entries.map((e,i)=>({e,a:i*2.4,r:60+i*28,y:(i%5-2)*22}));
+  const draw=()=>{t+=0.008;const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+   ctx.strokeStyle="rgba(120,140,255,.35)";ctx.beginPath();
+   nodes.forEach((n,i)=>{const x=W/2+Math.cos(n.a+t)*n.r,z=Math.sin(n.a+t);const y=H/2+n.y+z*18;
+    if(i){const m=nodes[i-1];ctx.moveTo(W/2+Math.cos(m.a+t)*m.r,H/2+m.y+Math.sin(m.a+t)*18);ctx.lineTo(x,y);}n.x=x;n.y2=y;n.z=z;});
+   ctx.stroke();
+   nodes.forEach(n=>{const s=6+n.z*3;ctx.beginPath();ctx.arc(n.x,n.y2,s,0,7);ctx.fillStyle=n.e.status==="approved"?"#6ee7a0":"#fbbf24";ctx.fill();
+    ctx.fillStyle="#ddd";ctx.font="11px sans-serif";ctx.fillText(n.e.title.slice(0,26),n.x+10,n.y2+4);});
+   raf=requestAnimationFrame(draw);};draw();
+  cv.onclick=ev=>{const r=cv.getBoundingClientRect();const x=ev.clientX-r.left,y=ev.clientY-r.top;
+   const hit=nodes.find(n=>Math.hypot(n.x-x,n.y2-y)<16);setSel(hit?hit.e:null);};
+  return()=>cancelAnimationFrame(raf);},[entries]);
+ return(<section><h2>3D Concept Universe</h2><p className="muted">Har node ek concept hai — green = approved public, yellow = pending. Node par click karo evidence dekhne ke liye. Scroll karke poora portfolio dekho.</p>
+ <canvas ref={ref} width={720} height={320} style={{width:"100%",background:"#0b1020",borderRadius:12}}/>
+ {sel&&<article className="card"><h3>{sel.title}</h3><p>{sel.ownWords}</p>{sel.evidenceUrl&&<p><a href={sel.evidenceUrl} target="_blank" rel="noreferrer">Verify evidence ↗</a></p>}</article>}</section>);}
 
 function App() {
   const [user, setUser] = useState(null);
@@ -115,13 +145,13 @@ function App() {
       <header>
         <h1>VISHESH.DEV</h1>
         <p className="tag">Resume nahi, proof. Verified learning-experience data — what I learned, how long it took, what I coded, how I questioned AI, and what AI did vs what I did.</p>
-        {user ? <button onClick={() => signOut(auth)}>Sign out ({user.email})</button>
-              : <button onClick={() => signInWithPopup(auth, googleProvider)}>Owner sign in</button>}
+        {user && !owner ? <><p className="muted">Tum owner nahi ho — public portfolio dikh raha hai, inbox nahi.</p><button onClick={() => signOut(auth)}>Sign out</button></> : user ? <button onClick={() => signOut(auth)}>Sign out ({user.email})</button>
+              : <><button onClick={() => signInWithPopup(auth, googleProvider)}>Owner sign in</button><p className="muted">Sab log bina sign-in ke poora portfolio dekh sakte hain. Sign-in sirf owner ke liye hai — inbox aur capture sirf owner ko dikhta hai.</p></>}
       </header>
       {owner && <ImportBox user={user} />}
       {owner && <section><h2>Inbox — needs your eye ({pending.length})</h2>
         {pending.map((e) => <Entry key={e.id} e={e} owner />)}</section>}
-      <section><h2>Verified learning record ({entries.length})</h2>
+      <Universe entries={[...entries,...pending]} /><Projects /><section><h2>Verified learning record ({entries.length})</h2>
         {entries.length === 0 && <p className="muted">No approved entries yet. Capture learning with the extension — strong evidence auto-publishes.</p>}
         {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section>
       <footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
