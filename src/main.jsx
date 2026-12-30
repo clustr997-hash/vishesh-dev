@@ -238,7 +238,14 @@ function App() {
       {owner && <ImportBox user={user} />}
       {owner && <section><h2>Inbox — needs your eye ({pending.length})</h2>
         {pending.map((e) => <Entry key={e.id} e={e} owner />)}</section>}
-      <VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} /><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
+      <section id="recorder"><h2>Recorder Extension v1.0</h2>
+<p className="muted">Extension learning sites par auto-record karta hai — cursor trace, clicks, typing speed, screenshot. Draft inbox mein aata hai, public sirf owner approval se.</p>
+<article className="card"><h3>Install (1 minute)</h3>
+<p>1. <a href="https://github.com/clustr997-hash/vishesh-dev/archive/refs/heads/main.zip">Extension download karo</a><br/>
+2. Zip extract karo<br/>
+3. Chrome mein <b>chrome://extensions</b> kholo, Developer mode on karo<br/>
+4. <b>Load unpacked</b> → extract kiya folder select karo<br/>
+5. ChatGPT / freeCodeCamp par 30 second seekho — badge par count aayega</p></article></section><VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} /><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
         {entries.length === 0 && <p className="muted">No approved entries yet. Capture learning with the extension — strong evidence auto-publishes.</p>}
         {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section>
       <footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
