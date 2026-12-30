@@ -47,13 +47,13 @@ function App() {
   useEffect(() => (configured ? onAuthStateChanged(auth, setUser) : undefined), []);
   useEffect(() => {
     if (!configured) return;
-    const q = query(collection(db, "entries"), where("status", "==", "approved"), orderBy("createdAt", "desc"));
-    return onSnapshot(q, (snap) => setEntries(snap.docs.map((d) => ({ id: d.id, ...d.data() }))));
+    const q = query(collection(db, "entries"), where("status", "==", "approved"));
+    return onSnapshot(q, (snap) => setEntries(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))));
   }, []);
   useEffect(() => {
     if (!configured || !owner) return;
-    const q = query(collection(db, "entries"), where("ownerUid", "==", user.uid), where("status", "!=", "approved"));
-    return onSnapshot(q, (snap) => setPending(snap.docs.map((d) => ({ id: d.id, ...d.data() }))));
+    const q = query(collection(db, "entries"), where("ownerUid", "==", user.uid));
+    return onSnapshot(q, (snap) => setPending(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((e)=>e.status!=="approved")));
   }, [owner, user]);
 
   if (!configured) return <main><h1>VISHESH.DEV</h1><p>Firebase config missing — copy .env.example to .env and fill your project values (README step 2).</p></main>;
