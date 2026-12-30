@@ -28,6 +28,10 @@ function Entry({ e, owner }) {
       <p className="muted">{mins(s.activeSeconds)} · {s.clicks ?? "–"} clicks · {s.codeEdits ?? "–"} code edits
 {e.evidenceUrl && <> · <a href={e.evidenceUrl} target="_blank" rel="noreferrer">Verify evidence ↗</a></>}{e.codeUrl && <> · <a href={e.codeUrl} target="_blank" rel="noreferrer">Code ↗</a></>}</p>
       {e.practiceQuestion && <p className="q"><b>Test your understanding:</b> {e.practiceQuestion}</p>}
+      {(s.typingWpm||s.deepReasoningSeconds||s.promptsSent) ? <p className="muted">Typing {s.typingWpm??"–"} WPM · deep-reasoning {s.deepReasoningSeconds??0}s · AI prompts {s.promptsSent??0} · cursor {s.cursorDistancePx??0}px</p> : null}
+      {e.screenshot && <img src={e.screenshot} alt="session screenshot proof" style={{width:"100%",borderRadius:8}}/>}
+      {e.trace?.length>2 && <Trace trace={e.trace} clicks={e.clickLog||[]}/>}
+      {e.clickLog?.length>0 && <p className="muted">Click trail: {e.clickLog.map(c=>c.label).filter(Boolean).slice(0,12).join(" → ")}</p>}
       {owner && e.status !== "approved" && (
         <div className="row">
           <button onClick={() => updateDoc(doc(db, "entries", e.id), { status: "approved" })}>Approve</button>
@@ -36,6 +40,18 @@ function Entry({ e, owner }) {
         </div>)}
     </article>
   );
+}
+
+function Trace({trace,clicks}){
+ const ref=useRef(null);
+ useEffect(()=>{const cv=ref.current;if(!cv)return;const ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.strokeStyle="#6ee7a0";ctx.beginPath();
+  trace.forEach((pt,i)=>{const x=pt[0]/1000*cv.width,y=pt[1]/1000*cv.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.stroke();ctx.fillStyle="#f87171";
+  (clicks||[]).forEach(c=>{ctx.beginPath();ctx.arc(c.x/1000*cv.width,c.y/1000*cv.height,4,0,7);ctx.fill();});
+ },[trace,clicks]);
+ return <div><p className="muted">Cursor trace (green path, red = clicks) — how I approached this:</p>
+ <canvas ref={ref} width={640} height={200} style={{width:"100%",background:"#0b1020",borderRadius:8}}/></div>;
 }
 
 function detectSource(url){
@@ -63,9 +79,10 @@ async function fetchMeta(url,source){
 }
 function ImportBox({user}){
   const[url,setUrl]=useState("");const[title,setTitle]=useState("");const[own,setOwn]=useState("");
-  const[chat,setChat]=useState("");const[msg,setMsg]=useState("");const[meta,setMeta]=useState(null);
+  const[chat,setChat]=useState("");const[msg,setMsg]=useState("");const[meta,setMeta]=useState(null);const[rec,setRec]=useState(null);
   const source=detectSource(url);
-  useEffect(()=>{const q=new URLSearchParams(location.search);if(q.get("capture")){setUrl(q.get("capture"));setTitle(q.get("title")||"");setOwn(q.get("own")||"");setMsg("Extension se capture aaya — Fetch data dabao, phir Save.");}},[]);
+  useEffect(()=>{const q=new URLSearchParams(location.search);if(q.get("capture")){setUrl(q.get("capture"));setTitle(q.get("title")||"");setOwn(q.get("own")||"");setMsg("Extension se auto-recorded session aaya — Fetch data dabao, phir Save. Approve ke baad hi public hoga.");
+      try{const h=location.hash.match(/capture=([^&]+)/);if(h)setRec(JSON.parse(decodeURIComponent(h[1])));}catch(e){}}},[]);
   async function doFetch(){setMsg("Fetching...");const m=await fetchMeta(url,source);setMeta(m);if(m.title)setTitle(m.title);setMsg(m.title?"Fetched: "+m.title:"Fetch nahi hua — title khud likho, link evidence rahega.");}
   async function save(){
     const qs=parseChat(chat);
@@ -76,6 +93,7 @@ function ImportBox({user}){
       questionAsked:redact(qs[0]||""),questionType:"Exploration",
       howSolved:redact([meta?.desc,meta?.extra,qs.length>1?"Questions I asked: "+qs.join(" | "):""].filter(Boolean).join("\n").slice(0,1500)),
       confidence:qs.length||own.length>20?60:40,automationAction:"manual-review",
+      stats:rec?.stats||null,trace:rec?.trace||[],clickLog:rec?.clickLog||[],screenshot:rec?.screenshot||null,autoRecorded:!!rec?.auto,
       schemaVersion:2,consentScope:"owner-approved",retentionPolicy:"keep",processingStatus:"done",
       createdAt:serverTimestamp()});
     setMsg("Saved to inbox (pending). Approve karne par public hoga.");setUrl("");setTitle("");setOwn("");setChat("");setMeta(null);
@@ -89,6 +107,7 @@ function ImportBox({user}){
     <input placeholder="Title (fetch se aayega ya khud likho)" value={title} onChange={e=>setTitle(e.target.value)} style={{width:"100%"}}/>
     <textarea placeholder="Apne words mein: kya seekha / kya banaya?" value={own} onChange={e=>setOwn(e.target.value)} style={{width:"100%"}} rows={3}/>
     <textarea placeholder="AI chat hai to conversation text yahan paste karo — tumhare questions auto nikalenge (private chat link se fetch nahi hoti)" value={chat} onChange={e=>setChat(e.target.value)} style={{width:"100%"}} rows={4}/>
+    {rec?.stats && <div className="q"><b>Auto-recorded:</b> {Math.round((rec.stats.activeSeconds||0)/60)} min active · {rec.stats.clicks} clicks · typing {rec.stats.typingWpm??"–"} WPM · {rec.stats.promptsSent||0} AI prompts · cursor trace {rec.trace?.length||0} points{rec.screenshot?" · screenshot attached":""}</div>}
     <div className="row"><button onClick={save} disabled={!url||!title}>Save to inbox</button><span className="muted">{msg}</span></div>
   </section>);
 }
