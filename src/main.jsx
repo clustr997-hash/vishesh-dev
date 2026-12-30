@@ -140,6 +140,66 @@ function Universe({entries}){
  <canvas ref={ref} width={720} height={320} style={{width:"100%",background:"#0b1020",borderRadius:12}}/>
  {sel&&<article className="card"><h3>{sel.title}</h3><p>{sel.ownWords}</p>{sel.evidenceUrl&&<p><a href={sel.evidenceUrl} target="_blank" rel="noreferrer">Verify evidence ↗</a></p>}</article>}</section>);}
 
+const LESSONS=[
+ {id:"binary",title:"Binary 1011 kaise banta hai",steps:[
+  {t:"Place values",d:"Binary mein har position ki value double hoti hai: 8, 4, 2, 1.",bits:[0,0,0,0],hl:-1},
+  {t:"Pehla 1 (8 wali jagah)",d:"1011 ka pehla bit 1 hai, matlab 8 add hoga.",bits:[1,0,0,0],hl:0},
+  {t:"Dusra bit 0 (4 wali jagah)",d:"0 matlab 4 add nahi hoga. Switch off hai.",bits:[1,0,0,0],hl:1},
+  {t:"Teesra bit 1 (2 wali jagah)",d:"1 matlab 2 add hoga. Ab total 8+2=10.",bits:[1,0,1,0],hl:2},
+  {t:"Chautha bit 1 (1 wali jagah)",d:"1 matlab 1 add. Total 8+0+2+1 = 11. Binary 1011 = decimal 11.",bits:[1,0,1,1],hl:3}]},
+ {id:"adder",title:"Half adder: do bits ki addition",steps:[
+  {t:"Do inputs A aur B",d:"Half adder do bits jodta hai. Do outputs: Sum aur Carry.",bits:[0,0,0,0],hl:-1},
+  {t:"A=1, B=1",d:"Dono 1 hain. 1+1 binary mein 10 hota hai.",bits:[1,1,0,0],hl:1},
+  {t:"Sum = XOR",d:"XOR tab 1 deta hai jab inputs alag hon. Dono 1 hain, isliye Sum=0.",bits:[1,1,0,0],hl:2},
+  {t:"Carry = AND",d:"AND tab 1 deta hai jab dono 1 hon. Carry=1. Result: 10 (decimal 2).",bits:[1,1,0,1],hl:3}]},
+ {id:"transistor",title:"Transistor: electricity se switch",steps:[
+  {t:"Gate par voltage nahi",d:"Gate off hai, current Source se Drain tak nahi ja sakta. Ye 0 hai.",bits:[0,0,0,0],hl:0},
+  {t:"Gate par voltage aaya",d:"Electric field channel banata hai, current behne lagta hai.",bits:[1,0,0,0],hl:1},
+  {t:"Switch ON = 1",d:"Current beh raha hai matlab bit 1. Yahi MOSFET hai — metal oxide transistor.",bits:[1,1,1,0],hl:2},
+  {t:"Lakhs of switches = CPU",d:"Aise karodon switches milkar adder, memory aur poora CPU banate hain.",bits:[1,1,1,1],hl:3}]},
+];
+function VisualLesson(){
+ const[li,setLi]=useState(0);const[si,setSi]=useState(0);const ref=useRef(null);
+ const lesson=LESSONS[li],step=lesson.steps[si];
+ useEffect(()=>{const cv=ref.current;if(!cv)return;const ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  step.bits.forEach((b,i)=>{const x=90+i*130,y=150-(i%2)*26;
+   // isometric block
+   ctx.fillStyle=b?"#14532d":"#1e293b";ctx.beginPath();
+   ctx.moveTo(x,y-46);ctx.lineTo(x+52,y-72);ctx.lineTo(x+104,y-46);ctx.lineTo(x+52,y-20);ctx.closePath();ctx.fill();
+   ctx.fillStyle=b?"#166534":"#334155";ctx.fillRect(x,y-46,52,64);
+   ctx.fillStyle=b?"#15803d":"#475569";ctx.beginPath();
+   ctx.moveTo(x+52,y-20);ctx.lineTo(x+104,y-46);ctx.lineTo(x+104,y+18);ctx.lineTo(x+52,y+44);ctx.closePath();ctx.fill();
+   if(i===step.hl){ctx.strokeStyle="#fbbf24";ctx.lineWidth=3;ctx.strokeRect(x-4,y-78,112,128);}
+   ctx.fillStyle=b?"#6ee7a0":"#94a3b8";ctx.font="bold 34px sans-serif";ctx.textAlign="center";
+   ctx.fillText(String(b),x+52,y+16);
+   ctx.font="13px sans-serif";ctx.fillStyle="#cbd5e1";
+   ctx.fillText(lesson.id==="binary"?String([8,4,2,1][i]):["A","B","Sum","Carry"][i]||"",x+52,y+66);});
+ },[li,si]);
+ return(<section><h2>Visual Lessons — step by step</h2>
+  <div className="row">{LESSONS.map((l,i)=>(<button key={l.id} onClick={()=>{setLi(i);setSi(0);}}>{l.title}</button>))}</div>
+  <canvas ref={ref} width={720} height={260} style={{width:"100%",background:"#0b1020",borderRadius:12}}/>
+  <article className="card"><h3>Step {si+1}/{lesson.steps.length}: {step.t}</h3><p>{step.d}</p>
+  <input type="range" min={0} max={lesson.steps.length-1} value={si} onChange={e=>setSi(+e.target.value)} style={{width:"100%"}}/>
+  <div className="row"><button disabled={si===0} onClick={()=>setSi(si-1)}>← Prev</button>
+  <button disabled={si===lesson.steps.length-1} onClick={()=>setSi(si+1)}>Next →</button></div></article></section>);
+}
+function Practice({entries}){
+ const qs=entries.filter(e=>e.practiceQuestion);
+ const[i,setI]=useState(0);const[ans,setAns]=useState("");const[show,setShow]=useState(false);const[score,setScore]=useState({});
+ if(!qs.length)return null;const e=qs[i%qs.length];
+ return(<section><h2>Practice / Revision ({qs.length})</h2>
+  <article className="card"><p className="muted">{e.title}</p><h3>{e.practiceQuestion}</h3>
+  <input placeholder="Apna answer likho" value={ans} onChange={x=>setAns(x.target.value)} style={{width:"100%"}}/>
+  <div className="row"><button onClick={()=>setShow(true)}>Answer check karo</button>
+  <button onClick={()=>{setI(i+1);setAns("");setShow(false);}}>Next question →</button></div>
+  {show&&<div className="q"><b>Recorded samajh:</b> {e.ownWords||e.howSolved||"—"}
+   <div className="row"><span>Khud ko grade do:</span>
+   {[0,1,2,3,4,5].map(g=>(<button key={g} onClick={()=>setScore({...score,[e.id]:g})}>{g}</button>))}
+   {score[e.id]!==undefined&&<span className="muted">Grade {score[e.id]}/5 — {score[e.id]>=4?"pakka yaad hai":score[e.id]>=2?"thoda aur revise":"phir se lesson dekho"}</span>}
+   </div></div>}</article></section>);
+}
+
 function App() {
   const [user, setUser] = useState(null);
   const [entries, setEntries] = useState([]);
@@ -170,7 +230,7 @@ function App() {
       {owner && <ImportBox user={user} />}
       {owner && <section><h2>Inbox — needs your eye ({pending.length})</h2>
         {pending.map((e) => <Entry key={e.id} e={e} owner />)}</section>}
-      <Universe entries={[...entries,...pending]} /><Projects /><section><h2>Verified learning record ({entries.length})</h2>
+      <VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} /><Projects /><section><h2>Verified learning record ({entries.length})</h2>
         {entries.length === 0 && <p className="muted">No approved entries yet. Capture learning with the extension — strong evidence auto-publishes.</p>}
         {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section>
       <footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
