@@ -248,9 +248,9 @@ function App() {
 2. Zip extract karo<br/>
 3. Chrome mein <b>chrome://extensions</b> kholo, Developer mode on karo<br/>
 4. <b>Load unpacked</b> → extract kiya folder select karo<br/>
-5. ChatGPT / freeCodeCamp par 30 second seekho — badge par count aayega</p></article></section><VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} /><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
+5. ChatGPT / freeCodeCamp par 30 second seekho — badge par count aayega</p></article></section><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
         {entries.length === 0 && <p className="muted">No approved entries yet. Capture learning with the extension — strong evidence auto-publishes.</p>}
-        {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section>
+        {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section><VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} />
       <section id="contact"><h2>Contact</h2>
 <article className="card"><p>Kaam ya learning par baat karni hai?</p>
 <p><a href="https://github.com/clustr997-hash" target="_blank" rel="noreferrer">GitHub ↗</a> · <a href="https://credonai.web.app/" target="_blank" rel="noreferrer">Credon AI ↗</a> · <a href="https://cluster-app-3bf7e.firebaseapp.com/" target="_blank" rel="noreferrer">Cluster ↗</a></p></article></section><footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
