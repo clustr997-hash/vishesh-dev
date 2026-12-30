@@ -231,7 +231,7 @@ function App() {
           <div className="stat"><b>{entries.filter(e=>e.questionAsked).length}</b><span>AI questions recorded</span></div>
           <div className="stat"><b>{Math.round(entries.reduce((a,e)=>a+(e.stats?.activeSeconds||0),0)/60)||"–"}</b><span>tracked active minutes</span></div>
         </div>
-        <nav className="toc"><a href="#about">About</a><a href="#projects">Projects</a><a href="#record">Learning</a><a href="#lessons">Visual Lessons</a><a href="#practice">Practice</a><a href="#contact">Contact</a></nav>
+        <nav className="toc"><a href="#about">About</a><a href="#projects">Projects</a><a href="#record">Learning</a><a href="#contact">Contact</a></nav>
         {user && !owner ? <><p className="muted">Tum owner nahi ho — public portfolio dikh raha hai, inbox nahi.</p><button onClick={() => signOut(auth)}>Sign out</button></> : user ? <button onClick={() => signOut(auth)}>Sign out ({user.email})</button>
               : <><button onClick={() => signInWithPopup(auth, googleProvider)}>Owner sign in</button><p className="muted">Sab log bina sign-in ke poora portfolio dekh sakte hain. Sign-in sirf owner ke liye hai — inbox aur capture sirf owner ko dikhta hai.</p></>}
       </header>
@@ -241,16 +241,9 @@ function App() {
       <section id="about"><h2>About</h2>
 <article className="card"><p>Main <b>Credon AI</b> aur <b>Cluster</b> jaise AI products banata hoon. Saath mein technology ko bilkul zero se samajh raha hoon — switch aur 0/1 se transistor, CPU, programming languages aur AI tak, ek chain mein.</p>
 <p className="muted">Mera tareeka simple hai: jo seekha, uska evidence rakho. AI ne kya kiya aur maine kya kiya, dono saaf likho. Isi liye ye site har concept ke saath mera question, meri reasoning aur verify karne ka link deti hai.</p>
-<div className="row"><span className="badge">AI Products</span><span className="badge">Web Development</span><span className="badge">Computer Fundamentals</span><span className="badge">Learning in Public</span></div></article></section><section id="recorder"><h2>Recorder Extension v1.0</h2>
-<p className="muted">Extension learning sites par auto-record karta hai — cursor trace, clicks, typing speed, screenshot. Draft inbox mein aata hai, public sirf owner approval se.</p>
-<article className="card"><h3>Install (1 minute)</h3>
-<p>1. <a href="https://github.com/clustr997-hash/vishesh-dev/archive/refs/heads/main.zip">Extension download karo</a><br/>
-2. Zip extract karo<br/>
-3. Chrome mein <b>chrome://extensions</b> kholo, Developer mode on karo<br/>
-4. <b>Load unpacked</b> → extract kiya folder select karo<br/>
-5. ChatGPT / freeCodeCamp par 30 second seekho — badge par count aayega</p></article></section><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
+<div className="row"><span className="badge">AI Products</span><span className="badge">Web Development</span><span className="badge">Computer Fundamentals</span><span className="badge">Learning in Public</span></div></article></section><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
         {entries.length === 0 && <p className="muted">No approved entries yet. Capture learning with the extension — strong evidence auto-publishes.</p>}
-        {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section><VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} />
+        {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section>
       <section id="contact"><h2>Contact</h2>
 <article className="card"><p>Kaam ya learning par baat karni hai?</p>
 <p><a href="https://github.com/clustr997-hash" target="_blank" rel="noreferrer">GitHub ↗</a> · <a href="https://credonai.web.app/" target="_blank" rel="noreferrer">Credon AI ↗</a> · <a href="https://cluster-app-3bf7e.firebaseapp.com/" target="_blank" rel="noreferrer">Cluster ↗</a></p></article></section><footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
