@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public can read ONLY approved entries. Owner (signed in) can do everything.
+    // Ingest API writes via Admin SDK (bypasses rules) after token verification.
+    match /entries/{id} {
+      allow read: if resource.data.status == 'approved'
+                  || (request.auth != null && request.auth.uid == resource.data.ownerUid);
+      allow create: if request.auth != null
+                  && request.auth.uid == request.resource.data.ownerUid;
+      allow update, delete: if request.auth != null
+                  && request.auth.uid == resource.data.ownerUid;
+    }
+    match /activitySessions/{id} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerUid;
+      allow write: if false; // server-only via ingest API
+    }
+    match /projects/{id} { allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerUid;
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.ownerUid; }
+    // Token hashes: never readable by clients.
+    match /ingestTokens/{id} { allow read, write: if false; }
+    match /automationLog/{id} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerUid;
+      allow write: if false;
+    }
+  }
+}
