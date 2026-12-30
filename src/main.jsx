@@ -222,23 +222,26 @@ function App() {
   return (
     <main>
       <header>
-        <p className="eyebrow">Personal Learning OS · Building · Learning · Evolving</p>
-        <h1>Resume nahi, <em>proof.</em></h1>
-        <p className="tag">Main Vishesh hoon. Ye site mera verified learning record hai — kya seekha, kitna time laga, kya code kiya, AI se kya poochha, aur AI ne kya kiya vs maine kya kiya. Har claim ke peeche evidence hai, click karke verify karo.</p>
+        <p className="eyebrow">Vishesh · Builder · Learning in public</p>
+        <h1>Hi, main <em>Vishesh</em> hoon.</h1>
+        <p className="tag">Main AI products banata hoon aur technology zero se seekh raha hoon — electricity aur 0/1 se lekar AI tak. Ye portfolio mera kaam, meri learning aur uska proof dikhata hai. Resume nahi, proof.</p>
         <div className="stats">
           <div className="stat"><b>{entries.length}</b><span>verified concepts</span></div>
           <div className="stat"><b>{PROJECTS.length}</b><span>live projects</span></div>
           <div className="stat"><b>{entries.filter(e=>e.questionAsked).length}</b><span>AI questions recorded</span></div>
           <div className="stat"><b>{Math.round(entries.reduce((a,e)=>a+(e.stats?.activeSeconds||0),0)/60)||"–"}</b><span>tracked active minutes</span></div>
         </div>
-        <nav className="toc"><a href="#lessons">Visual Lessons</a><a href="#practice">Practice</a><a href="#universe">3D Universe</a><a href="#projects">Projects</a><a href="#record">Verified Record</a></nav>
+        <nav className="toc"><a href="#about">About</a><a href="#projects">Projects</a><a href="#record">Learning</a><a href="#lessons">Visual Lessons</a><a href="#practice">Practice</a><a href="#contact">Contact</a></nav>
         {user && !owner ? <><p className="muted">Tum owner nahi ho — public portfolio dikh raha hai, inbox nahi.</p><button onClick={() => signOut(auth)}>Sign out</button></> : user ? <button onClick={() => signOut(auth)}>Sign out ({user.email})</button>
               : <><button onClick={() => signInWithPopup(auth, googleProvider)}>Owner sign in</button><p className="muted">Sab log bina sign-in ke poora portfolio dekh sakte hain. Sign-in sirf owner ke liye hai — inbox aur capture sirf owner ko dikhta hai.</p></>}
       </header>
       {owner && <ImportBox user={user} />}
       {owner && <section><h2>Inbox — needs your eye ({pending.length})</h2>
         {pending.map((e) => <Entry key={e.id} e={e} owner />)}</section>}
-      <section id="recorder"><h2>Recorder Extension v1.0</h2>
+      <section id="about"><h2>About</h2>
+<article className="card"><p>Main <b>Credon AI</b> aur <b>Cluster</b> jaise AI products banata hoon. Saath mein technology ko bilkul zero se samajh raha hoon — switch aur 0/1 se transistor, CPU, programming languages aur AI tak, ek chain mein.</p>
+<p className="muted">Mera tareeka simple hai: jo seekha, uska evidence rakho. AI ne kya kiya aur maine kya kiya, dono saaf likho. Isi liye ye site har concept ke saath mera question, meri reasoning aur verify karne ka link deti hai.</p>
+<div className="row"><span className="badge">AI Products</span><span className="badge">Web Development</span><span className="badge">Computer Fundamentals</span><span className="badge">Learning in Public</span></div></article></section><section id="recorder"><h2>Recorder Extension v1.0</h2>
 <p className="muted">Extension learning sites par auto-record karta hai — cursor trace, clicks, typing speed, screenshot. Draft inbox mein aata hai, public sirf owner approval se.</p>
 <article className="card"><h3>Install (1 minute)</h3>
 <p>1. <a href="https://github.com/clustr997-hash/vishesh-dev/archive/refs/heads/main.zip">Extension download karo</a><br/>
@@ -248,7 +251,9 @@ function App() {
 5. ChatGPT / freeCodeCamp par 30 second seekho — badge par count aayega</p></article></section><VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} /><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
         {entries.length === 0 && <p className="muted">No approved entries yet. Capture learning with the extension — strong evidence auto-publishes.</p>}
         {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section>
-      <footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
+      <section id="contact"><h2>Contact</h2>
+<article className="card"><p>Kaam ya learning par baat karni hai?</p>
+<p><a href="https://github.com/clustr997-hash" target="_blank" rel="noreferrer">GitHub ↗</a> · <a href="https://credonai.web.app/" target="_blank" rel="noreferrer">Credon AI ↗</a> · <a href="https://cluster-app-3bf7e.firebaseapp.com/" target="_blank" rel="noreferrer">Cluster ↗</a></p></article></section><footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
     </main>
   );
 }
