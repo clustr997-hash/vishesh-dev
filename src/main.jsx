@@ -117,7 +117,7 @@ const PROJECTS=[
  {name:"Cluster",url:"https://cluster-app-3bf7e.firebaseapp.com/",desc:"Group house-ledger: treasurer star, opening balances, receiver-confirmed UPI settlement, exit/deposit register.",versions:["vNext live","Treasurer ledger","Monthly statement + closeout"]},
  {name:"VISHESH.DEV",url:"https://vishesh-dev-a50ac.web.app/",desc:"This site. Personal Learning OS: capture, proof, reasoning trail, evidence badges. Resume nahi, proof.",versions:["v1 portfolio space","Extension v0.1–v0.5","Firebase site + capture inbox","3D concept universe"]},
 ];
-function Projects(){return(<section><h2>Projects I built ({PROJECTS.length})</h2>
+function Projects(){return(<section id="projects"><h2>Projects I built ({PROJECTS.length})</h2>
  {PROJECTS.map(pr=>(<article className="card" key={pr.name}><h3>{pr.name}</h3><p>{pr.desc}</p>
  <p className="muted">Versions: {pr.versions.join(" → ")}</p>
  <p><a href={pr.url} target="_blank" rel="noreferrer">Open live site ↗</a></p></article>))}</section>);}
@@ -136,7 +136,7 @@ function Universe({entries}){
   cv.onclick=ev=>{const r=cv.getBoundingClientRect();const x=ev.clientX-r.left,y=ev.clientY-r.top;
    const hit=nodes.find(n=>Math.hypot(n.x-x,n.y2-y)<16);setSel(hit?hit.e:null);};
   return()=>cancelAnimationFrame(raf);},[entries]);
- return(<section><h2>3D Concept Universe</h2><p className="muted">Har node ek concept hai — green = approved public, yellow = pending. Node par click karo evidence dekhne ke liye. Scroll karke poora portfolio dekho.</p>
+ return(<section id="universe"><h2>3D Concept Universe</h2><p className="muted">Har node ek concept hai — green = approved public, yellow = pending. Node par click karo evidence dekhne ke liye. Scroll karke poora portfolio dekho.</p>
  <canvas ref={ref} width={720} height={320} style={{width:"100%",background:"#0b1020",borderRadius:12}}/>
  {sel&&<article className="card"><h3>{sel.title}</h3><p>{sel.ownWords}</p>{sel.evidenceUrl&&<p><a href={sel.evidenceUrl} target="_blank" rel="noreferrer">Verify evidence ↗</a></p>}</article>}</section>);}
 
@@ -176,7 +176,7 @@ function VisualLesson(){
    ctx.font="13px sans-serif";ctx.fillStyle="#cbd5e1";
    ctx.fillText(lesson.id==="binary"?String([8,4,2,1][i]):["A","B","Sum","Carry"][i]||"",x+52,y+66);});
  },[li,si]);
- return(<section><h2>Visual Lessons — step by step</h2>
+ return(<section id="lessons"><h2>Visual Lessons — step by step</h2>
   <div className="row">{LESSONS.map((l,i)=>(<button key={l.id} onClick={()=>{setLi(i);setSi(0);}}>{l.title}</button>))}</div>
   <canvas ref={ref} width={720} height={260} style={{width:"100%",background:"#0b1020",borderRadius:12}}/>
   <article className="card"><h3>Step {si+1}/{lesson.steps.length}: {step.t}</h3><p>{step.d}</p>
@@ -188,7 +188,7 @@ function Practice({entries}){
  const qs=entries.filter(e=>e.practiceQuestion);
  const[i,setI]=useState(0);const[ans,setAns]=useState("");const[show,setShow]=useState(false);const[score,setScore]=useState({});
  if(!qs.length)return null;const e=qs[i%qs.length];
- return(<section><h2>Practice / Revision ({qs.length})</h2>
+ return(<section id="practice"><h2>Practice / Revision ({qs.length})</h2>
   <article className="card"><p className="muted">{e.title}</p><h3>{e.practiceQuestion}</h3>
   <input placeholder="Apna answer likho" value={ans} onChange={x=>setAns(x.target.value)} style={{width:"100%"}}/>
   <div className="row"><button onClick={()=>setShow(true)}>Answer check karo</button>
@@ -222,15 +222,23 @@ function App() {
   return (
     <main>
       <header>
-        <h1>VISHESH.DEV</h1>
-        <p className="tag">Resume nahi, proof. Verified learning-experience data — what I learned, how long it took, what I coded, how I questioned AI, and what AI did vs what I did.</p>
+        <p className="eyebrow">Personal Learning OS · Building · Learning · Evolving</p>
+        <h1>Resume nahi, <em>proof.</em></h1>
+        <p className="tag">Main Vishesh hoon. Ye site mera verified learning record hai — kya seekha, kitna time laga, kya code kiya, AI se kya poochha, aur AI ne kya kiya vs maine kya kiya. Har claim ke peeche evidence hai, click karke verify karo.</p>
+        <div className="stats">
+          <div className="stat"><b>{entries.length}</b><span>verified concepts</span></div>
+          <div className="stat"><b>{PROJECTS.length}</b><span>live projects</span></div>
+          <div className="stat"><b>{entries.filter(e=>e.questionAsked).length}</b><span>AI questions recorded</span></div>
+          <div className="stat"><b>{Math.round(entries.reduce((a,e)=>a+(e.stats?.activeSeconds||0),0)/60)||"–"}</b><span>tracked active minutes</span></div>
+        </div>
+        <nav className="toc"><a href="#lessons">Visual Lessons</a><a href="#practice">Practice</a><a href="#universe">3D Universe</a><a href="#projects">Projects</a><a href="#record">Verified Record</a></nav>
         {user && !owner ? <><p className="muted">Tum owner nahi ho — public portfolio dikh raha hai, inbox nahi.</p><button onClick={() => signOut(auth)}>Sign out</button></> : user ? <button onClick={() => signOut(auth)}>Sign out ({user.email})</button>
               : <><button onClick={() => signInWithPopup(auth, googleProvider)}>Owner sign in</button><p className="muted">Sab log bina sign-in ke poora portfolio dekh sakte hain. Sign-in sirf owner ke liye hai — inbox aur capture sirf owner ko dikhta hai.</p></>}
       </header>
       {owner && <ImportBox user={user} />}
       {owner && <section><h2>Inbox — needs your eye ({pending.length})</h2>
         {pending.map((e) => <Entry key={e.id} e={e} owner />)}</section>}
-      <VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} /><Projects /><section><h2>Verified learning record ({entries.length})</h2>
+      <VisualLesson /><Practice entries={[...entries,...pending]} /><Universe entries={[...entries,...pending]} /><Projects /><section id="record"><h2>Verified learning record ({entries.length})</h2>
         {entries.length === 0 && <p className="muted">No approved entries yet. Capture learning with the extension — strong evidence auto-publishes.</p>}
         {entries.map((e) => <Entry key={e.id} e={e} owner={owner} />)}</section>
       <footer className="muted">AI wrote code; Vishesh designed the system, asked the questions, directed and tested. Every metric here comes from a record — missing data shows “not tracked”, never invented.</footer>
